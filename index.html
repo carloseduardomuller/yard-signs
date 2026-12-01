@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Birdwatch Signs</title>
+<meta name="theme-color" content="#3C348C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BW Signs">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--porte:#3C348C;--popcorn:#FFFBFA;--heros:#B1AED1;--palais:#0F0D23;--mute:#5d5a72;--ok:#2b8a3e;--warn:#b35c00;--bad:#c92a2a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--popcorn);color:var(--palais);font:17px/1.45 Inter,system-ui,sans-serif}
+.app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 24px);min-height:100vh;display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font:800 22px/1.1 Nunito,sans-serif;color:var(--porte)}
+.lang{border:1px solid var(--heros);background:#fff;border-radius:999px;padding:6px 12px;font:600 14px Inter,sans-serif;color:var(--porte)}
+h1{font:800 30px/1.1 Nunito,sans-serif;margin:4px 0 0}
+.hi{color:var(--mute);font-size:15px}.hi button{background:none;border:0;color:var(--porte);font:600 15px Inter,sans-serif;text-decoration:underline;padding:0 4px;cursor:pointer}
+.loc{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e6e2ef;border-radius:14px;padding:12px 14px;font-size:15px}
+.loc i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--heros)}
+.loc.ok i{background:var(--ok)}.loc.warn i{background:var(--warn)}.loc.bad i{background:var(--bad)}
+.loc.wait i{animation:p 1s infinite alternate}@keyframes p{to{opacity:.3}}
+.shot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:250px;border:2px dashed var(--heros);border-radius:20px;background:#fff;color:var(--porte);font:800 22px Nunito,sans-serif;cursor:pointer;overflow:hidden;text-align:center}
+.shot svg{width:64px;height:64px}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot small{font:400 14px Inter,sans-serif;color:var(--mute)}
+.re{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:1;background:rgba(15,13,35,.7);color:#fff;font:600 14px Inter,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+label.f{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+input[type=text]{width:100%;font:17px Inter,sans-serif;padding:13px 14px;border:1px solid #d6d1e6;border-radius:12px;background:#fff;color:var(--palais)}
+input[type=text]:focus,button:focus-visible,.shot:focus-within{outline:3px solid var(--heros);outline-offset:2px}
+.btn{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--porte);color:#fff;font:800 20px Nunito,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4}
+.btn.ghost{background:#fff;color:var(--porte);border:2px solid var(--porte)}
+.msg{font-size:15px;color:var(--bad);text-align:center;min-height:1em;margin:0}
+.done{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.check{width:96px;height:96px;border-radius:50%;background:var(--porte);display:grid;place-items:center}
+.done p{margin:0;color:var(--mute)}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="app">
+  <div class="bar"><div class="brand">Birdwatch</div><button class="lang" id="lang"></button></div>
+
+  <!-- First run: name -->
+  <section id="vName" hidden>
+    <h1 data-t="welcome"></h1>
+    <p class="hi" data-t="nameWhy"></p>
+    <label class="f" for="nameIn" data-t="yourName"></label>
+    <input type="text" id="nameIn" autocomplete="name" maxlength="60">
+    <p></p>
+    <button class="btn" id="saveName" data-t="save"></button>
+  </section>
+
+  <!-- Main -->
+  <section id="vMain" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div><h1 data-t="title"></h1><div class="hi"><span id="hiName"></span><button id="changeName" data-t="notYou"></button></div></div>
+    <div class="loc wait" id="loc"><i></i><span id="locTxt"></span></div>
+    <label class="shot" id="shot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2.2l1.4-2h6.8l1.4 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span data-t="takePhoto"></span><small data-t="photoHint"></small>
+      <img id="prev" alt="" hidden><span class="re" id="re" data-t="retake" hidden></span>
+      <input type="file" id="file" accept="image/*" capture="environment">
+    </label>
+    <div id="placeBox" hidden><label class="f" for="place" data-t="where"></label><input type="text" id="place" maxlength="200"></div>
+    <div><label class="f" for="note" data-t="note"></label><input type="text" id="note" maxlength="200"></div>
+    <button class="btn" id="send" disabled data-t="send"></button>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <!-- Done -->
+  <section id="vDone" class="done" hidden>
+    <div class="check"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1 data-t="logged"></h1>
+    <p id="doneInfo"></p>
+    <button class="btn" id="again" data-t="another"></button>
+  </section>
+</div>
+<script>
+{
+// ===== Setup: paste your Google Apps Script web app URL here =====
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwVtFO0k_IHuGR884sFOFTlWUEPrF_m5d6EHFRJmXrOpCuD1Q3MH3YJsinG6AiWjr-cfA/exec';
+const TOKEN = 'esXGafzyEWQ_KKerx3hc6t1Y';
+// ==================================================================
+
+const T = {
+  en: {lang:'Español', welcome:'Welcome!', nameWhy:'Enter your name once. We\'ll remember it on this phone.', yourName:'Your name', save:'Save',
+    title:'Log a yard sign', hi:'Hi, ', notYou:'Not you?', takePhoto:'Take photo of the sign', photoHint:'Tap to open the camera', retake:'Tap to retake',
+    where:'Where is the sign? (location is off)', note:'Anything to add? (optional)', send:'Send', sending:'Sending…',
+    locWait:'Finding your location…', locOk:'Location ready (within {m} m)', locWeak:'Location is rough (within {m} m). Step outside if you can.',
+    locOff:'Location is off. Turn on Location for this app in your phone settings, or type where the sign is below.',
+    logged:'Sign logged!', thanks:'Thanks, {n}!', another:'Log another sign', needPhoto:'Take a photo first.',
+    needPlace:'Location is off. Type where the sign is.', fail:'Couldn\'t send. Check your signal and tap Send again.', notSet:'App not set up yet: the web app URL is missing.'},
+  es: {lang:'English', welcome:'¡Bienvenido!', nameWhy:'Escribe tu nombre una vez. Lo recordaremos en este teléfono.', yourName:'Tu nombre', save:'Guardar',
+    title:'Registrar un letrero', hi:'Hola, ', notYou:'¿No eres tú?', takePhoto:'Toma una foto del letrero', photoHint:'Toca para abrir la cámara', retake:'Toca para tomarla de nuevo',
+    where:'¿Dónde está el letrero? (ubicación apagada)', note:'¿Algo más? (opcional)', send:'Enviar', sending:'Enviando…',
+    locWait:'Buscando tu ubicación…', locOk:'Ubicación lista (a {m} m)', locWeak:'Ubicación aproximada (a {m} m). Sal afuera si puedes.',
+    locOff:'La ubicación está apagada. Actívala para esta app en la configuración del teléfono, o escribe abajo dónde está el letrero.',
+    logged:'¡Letrero registrado!', thanks:'¡Gracias, {n}!', another:'Registrar otro letrero', needPhoto:'Primero toma una foto.',
+    needPlace:'La ubicación está apagada. Escribe dónde está el letrero.', fail:'No se pudo enviar. Revisa tu señal y toca Enviar otra vez.', notSet:'La app aún no está configurada: falta la URL.'}
+};
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang = store.get('bw_lang') || ((navigator.language||'').startsWith('es') ? 'es' : 'en');
+let name = store.get('bw_name') || '';
+let fix = null, locState = 'wait', photoB64 = null, watchId = null, sending = false;
+const $ = id => document.getElementById(id);
+const t = (k, v) => (T[lang][k] || k).replace('{m}', v && v.m).replace('{n}', v && v.n);
+
+function paint() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  $('lang').textContent = t('lang');
+  $('hiName').textContent = t('hi') + name;
+  if (photoB64) $('shot').querySelector('small').textContent = t('retake');
+  paintLoc();
+}
+function show(v) { ['vName','vMain','vDone'].forEach(x => $(x).hidden = x !== v); }
+function paintLoc() {
+  const box = $('loc'); box.className = 'loc ' + locState;
+  let txt = t('locWait');
+  if (locState === 'ok') txt = t('locOk', {m: Math.round(fix.acc)});
+  if (locState === 'warn') txt = t('locWeak', {m: Math.round(fix.acc)});
+  if (locState === 'bad') txt = t('locOff');
+  $('locTxt').textContent = txt;
+  $('placeBox').hidden = locState !== 'bad';
+}
+function startLocation() {
+  if (!('geolocation' in navigator)) { locState = 'bad'; paintLoc(); return; }
+  if (watchId != null) navigator.geolocation.clearWatch(watchId);
+  watchId = navigator.geolocation.watchPosition(p => {
+    const f = {lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, at: Date.now()};
+    if (!fix || f.acc <= fix.acc || Date.now() - fix.at > 60000) fix = f;
+    locState = fix.acc <= 50 ? 'ok' : 'warn'; paintLoc();
+  }, () => { if (!fix) { locState = 'bad'; paintLoc(); } }, {enableHighAccuracy: true, maximumAge: 10000, timeout: 30000});
+}
+async function shrink(file) {
+  let src;
+  try { src = await createImageBitmap(file, {imageOrientation: 'from-image'}); }
+  catch (e) { src = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); }); }
+  const w0 = src.width, h0 = src.height, s = Math.min(1, 1600 / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.8);
+}
+$('file').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  $('msg').textContent = '';
+  try {
+    const url = await shrink(f);
+    photoB64 = url.split(',')[1];
+    $('prev').src = url; $('prev').hidden = false; $('re').hidden = false;
+    $('shot').querySelector('small').textContent = t('retake');
+    $('send').disabled = false;
+  } catch (err) { $('msg').textContent = t('fail'); }
+});
+$('send').addEventListener('click', async () => {
+  if (sending) return;
+  if (!photoB64) { $('msg').textContent = t('needPhoto'); return; }
+  const place = $('place').value.trim();
+  if (!fix && !place) { $('msg').textContent = t('needPlace'); $('placeBox').hidden = false; $('place').focus(); return; }
+  if (SCRIPT_URL.indexOf('http') !== 0) { $('msg').textContent = t('notSet'); return; }
+  sending = true; $('send').disabled = true; $('send').textContent = t('sending'); $('msg').textContent = '';
+  const body = {token: TOKEN, tech: name, photo: photoB64, mime: 'image/jpeg', note: $('note').value.trim(), place,
+    lat: fix ? fix.lat : null, lon: fix ? fix.lon : null, acc: fix ? fix.acc : null, sentAt: new Date().toISOString()};
+  try {
+    const r = await fetch(SCRIPT_URL, {method: 'POST', body: JSON.stringify(body)});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'error');
+    $('doneInfo').textContent = t('thanks', {n: name}) + (j.address ? ' ' + j.address : '');
+    show('vDone');
+  } catch (err) {
+    $('msg').textContent = t('fail');
+  } finally {
+    sending = false; $('send').disabled = !photoB64; $('send').textContent = t('send');
+  }
+});
+$('again').addEventListener('click', () => {
+  photoB64 = null; $('file').value = ''; $('prev').hidden = true; $('re').hidden = true; $('note').value = ''; $('place').value = '';
+  $('send').disabled = true; paint(); show('vMain'); startLocation();
+});
+$('saveName').addEventListener('click', () => {
+  const v = $('nameIn').value.trim(); if (!v) { $('nameIn').focus(); return; }
+  name = v; store.set('bw_name', v); paint(); show('vMain'); startLocation();
+});
+$('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveName').click(); });
+$('changeName').addEventListener('click', () => { $('nameIn').value = name; show('vName'); });
+$('lang').addEventListener('click', () => { lang = lang === 'en' ? 'es' : 'en'; store.set('bw_lang', lang); paint(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && name) startLocation(); });
+
+paint();
+if (name) { show('vMain'); startLocation(); } else show('vName');
+}
+</script>
+</body></html>
